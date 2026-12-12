@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { StockCoffee } from "@/lib/domain/types";
 import { GRINDS, SHIP_FREE } from "@/lib/domain/coffee";
 import { priceLabel } from "@/lib/merch-types";
+import { detailsHtml } from "@/lib/rich-text";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { useCart } from "@/components/store/cart-store";
 import { CoffeeReviews } from "@/components/store/CoffeeReviews";
@@ -28,6 +29,7 @@ export function CoffeeProductView({ c, related, blendHref }: { c: StockCoffee; r
   const [grind, setGrind] = useState<string>(GRINDS[0]);
   const [qty, setQty] = useState(1);
   const [sticky, setSticky] = useState(false);
+  const details = detailsHtml(c.descriptionHtml ?? "", c.blurb);
   const buyRef = useRef<HTMLDivElement>(null);
   const { items } = useCart();
   const size = sizes.find((s) => s.id === sizeId) ?? sizes[0];
@@ -125,9 +127,8 @@ export function CoffeeProductView({ c, related, blendHref }: { c: StockCoffee; r
             </ul>
 
             <div className="sh-acc">
-              {/* The full Shopify description, when there's more to it than the blurb (as on merch pages). */}
-              {c.descriptionHtml && c.descriptionHtml.replace(/<[^>]+>/g, "").trim().length > c.blurb.length + 1 &&
-                <details open><summary className="sh-over">Details</summary><div className="body rt" dangerouslySetInnerHTML={{ __html: c.descriptionHtml }} /></details>}
+              {/* The Shopify description after its first paragraph, which is already the blurb under the name (as on merch pages). */}
+              {details && <details open><summary className="sh-over">Details</summary><div className="body rt" dangerouslySetInnerHTML={{ __html: details }} /></details>}
               {spec.length > 0 && (
                 <details open><summary className="sh-over">Origin</summary>
                   <div className="body"><dl className="cp-spec">{spec.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="sh-over">{k}</dt><dd>{v}</dd></div>)}</dl></div>

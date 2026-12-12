@@ -10,6 +10,7 @@ import { COLLECTION_PATH, catLabel, isColorOption, priceLabel, shipsIn, type Mer
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { useCart } from "@/components/store/cart-store";
 import { BackInStock } from "@/components/store/BackInStock";
+import { detailsHtml } from "@/lib/rich-text";
 import { trackProductView } from "@/components/tracking/analytics";
 import { MerchCard, MerchImage, addMerch } from "./MerchCard";
 
@@ -28,6 +29,7 @@ export function ProductView({ p, related }: { p: MerchProduct; related: MerchPro
   const [sel, setSel] = useState<Sel>(() => initialSel(p));
   const [qty, setQty] = useState(1);
   const [sticky, setSticky] = useState(false);
+  const details = detailsHtml(p.descriptionHtml, p.blurb);
   const buyRef = useRef<HTMLDivElement>(null), optsRef = useRef<HTMLDivElement>(null);
   const { items } = useCart();
 
@@ -138,8 +140,7 @@ export function ProductView({ p, related }: { p: MerchProduct; related: MerchPro
             <div className="sh-acc">
               {p.details.length > 0
                 ? <details open><summary className="sh-over">Details</summary><div className="body"><ul>{p.details.map((d) => <li key={d}>{d}</li>)}</ul></div></details>
-                : p.descriptionHtml.replace(/<[^>]+>/g, "").trim().length > p.blurb.length + 1 &&
-                  <details open><summary className="sh-over">Details</summary><div className="body rt" dangerouslySetInnerHTML={{ __html: p.descriptionHtml }} /></details>}
+                : details && <details open><summary className="sh-over">Details</summary><div className="body rt" dangerouslySetInnerHTML={{ __html: details }} /></details>}
               {p.care && <details><summary className="sh-over">Care</summary><div className="body">{p.care}</div></details>}
               <details><summary className="sh-over">Shipping &amp; returns</summary><div className="body">Orders over $50 ship free in the US. Merch and gear ship separately from coffee, which is roasted to order. Unused items can be returned within 30 days.</div></details>
             </div>
