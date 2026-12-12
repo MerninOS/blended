@@ -125,6 +125,9 @@ export function CoffeeProductView({ c, related, blendHref }: { c: StockCoffee; r
             </ul>
 
             <div className="sh-acc">
+              {/* The full Shopify description, when there's more to it than the blurb (as on merch pages). */}
+              {c.descriptionHtml && c.descriptionHtml.replace(/<[^>]+>/g, "").trim().length > c.blurb.length + 1 &&
+                <details open><summary className="sh-over">Details</summary><div className="body rt" dangerouslySetInnerHTML={{ __html: c.descriptionHtml }} /></details>}
               {spec.length > 0 && (
                 <details open><summary className="sh-over">Origin</summary>
                   <div className="body"><dl className="cp-spec">{spec.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="sh-over">{k}</dt><dd>{v}</dd></div>)}</dl></div>
