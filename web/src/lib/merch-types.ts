@@ -1,5 +1,7 @@
 // Merch + brew gear shapes and helpers shared by the server loader (merch.ts)
 // and the client views.
+import type { ProductSeo } from "@/lib/domain/types";
+
 export type MerchCat = "merch" | "gear";
 export interface MerchOption { name: string; values: { name: string; swatch: string | null }[] }
 export interface MerchVariant { id: string; price: number; available: boolean; options: Record<string, string>; image: string | null }
@@ -7,6 +9,7 @@ export interface MerchProduct {
   gid: string | null; handle: string; name: string; cat: MerchCat; type: string; blurb: string; descriptionHtml: string;
   price: number; flag: string | null; images: { url: string; alt: string }[];
   options: MerchOption[]; variants: MerchVariant[]; details: string[]; care: string | null;
+  seo?: ProductSeo;
 }
 
 export const catLabel = (c: MerchCat) => (c === "gear" ? "Brew gear" : "Merch");

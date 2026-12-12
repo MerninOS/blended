@@ -43,6 +43,9 @@ export interface CoffeeReviewsData {
 
 export type ShopSizeId = "8oz" | "1lb" | "2lb" | "5lb";
 
+/** A product's search title and meta description as set in Shopify (Product → Search engine listing); null = not set. */
+export interface ProductSeo { title: string | null; description: string | null }
+
 /** A finished coffee we roast and sell as-is (Shopify product). */
 export interface StockCoffee {
   id: string;            // product handle, e.g. "s-counter"
@@ -58,7 +61,10 @@ export interface StockCoffee {
   avail: string;
   tag: string | null;
   notes: Notes;
-  blurb: string;
+  blurb: string;          // first paragraph of the Shopify description
+  /** The full Shopify description, cleaned for the page (lib/rich-text.ts). */
+  descriptionHtml?: string;
+  seo?: ProductSeo;
   image: string | null;
   reviews?: CoffeeReviewsData | null;
   /** Product page details (optional blended.* metafields; rows without a value are hidden). */

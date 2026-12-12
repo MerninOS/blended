@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getMerch } from "@/lib/merch";
 import { COLLECTION_META, COLLECTION_PATH, catLabel, priceLabel } from "@/lib/merch-types";
 import { env } from "@/lib/env";
-import { SHARE_IMAGE, SITE_NAME, abs } from "@/lib/seo";
+import { SHARE_IMAGE, SITE_NAME, abs, faqJsonLd, productSeo } from "@/lib/seo";
 import { ProductView } from "@/components/store/merch/ProductView";
 import { JsonLd } from "@/components/seo/JsonLd";
 import "../../shop.css";
@@ -19,10 +19,14 @@ const find = async (handle: string) => (await getMerch()).find((p) => p.handle =
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const p = await find((await params).handle);
   if (!p) return { title: "Product not found" };
-  const description = `${p.blurb} ${priceLabel(p.price)}. Free shipping on orders over $50.`.trim().slice(0, 158);
+  // Shopify's search listing when set; our generated title and description otherwise.
+  const { title, description } = productSeo(p.seo, {
+    title: `${p.name} · ${catLabel(p.cat)}`,
+    description: `${p.blurb} ${priceLabel(p.price)}. Free shipping on orders over $50.`.trim().slice(0, 158),
+  });
   const img = p.images[0]?.url;
   return {
-    title: `${p.name} · ${catLabel(p.cat)}`,
+    title,
     description,
     alternates: { canonical: `/products/${p.handle}` },
     openGraph: { type: "website", title: p.name, description: p.blurb, url: abs(`/products/${p.handle}`), images: img ? [{ url: img, alt: p.name }] : [SHARE_IMAGE] },
@@ -39,6 +43,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
   const related = all.filter((x) => x.handle !== p.handle).sort((a, b) => +(b.cat === p.cat) - +(a.cat === p.cat)).slice(0, 4);
   const url = abs(`/products/${p.handle}`), cat = catLabel(p.cat);
   const variantName = (o: Record<string, string>) => Object.values(o).join(" / ");
+  const faq = faqJsonLd(p.descriptionHtml);
   return (
     <>
       <JsonLd data={{
@@ -64,6 +69,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           ] },
         ],
       }} />
+      {faq && <JsonLd data={faq} />}
       <ProductView p={p} related={related} />
     </>
   );

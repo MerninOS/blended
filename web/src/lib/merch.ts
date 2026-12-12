@@ -9,6 +9,7 @@ import { CACHE_TAGS, gql, storefront } from "@/lib/shopify/client";
 import { DEMO_MERCH } from "@/lib/merch-fixtures";
 import { prepareRichText } from "@/lib/rich-text";
 import { isColorOption, type MerchCat, type MerchProduct } from "@/lib/merch-types";
+import { cleanSeo } from "@/lib/shopify/mapping";
 
 export type { MerchCat, MerchProduct } from "@/lib/merch-types";
 
@@ -22,6 +23,7 @@ const PRODUCTS = gql`
           title
           description
           descriptionHtml
+          seo { title description }
           productType
           images(first: 8) { nodes { url(transform: { maxWidth: 1400 }) altText } }
           options { name optionValues { name swatch { color } } }
@@ -39,6 +41,7 @@ const PRODUCTS = gql`
 
 type Node = {
   id: string; handle: string; title: string; description: string; descriptionHtml: string; productType: string;
+  seo: { title: string | null; description: string | null } | null;
   images: { nodes: { url: string; altText: string | null }[] };
   options: { name: string; optionValues: { name: string; swatch: { color: string | null } | null }[] }[];
   variants: { nodes: { id: string; availableForSale: boolean; price: { amount: string }; selectedOptions: { name: string; value: string }[]; image: { url: string } | null }[] };
@@ -74,6 +77,7 @@ function fromNode(n: Node, cat: MerchCat): MerchProduct {
     flag: n.badge?.value?.trim() || null,
     images: n.images.nodes.map((i) => ({ url: i.url, alt: i.altText || n.title })),
     options, variants, details: listOf(n.details?.value), care: n.care?.value?.trim() || null,
+    seo: cleanSeo(n.seo),
   };
 }
 

@@ -1,5 +1,6 @@
-import type { GreenLot, Notes, ShopSizeId, StockCoffee } from "@/lib/domain/types";
+import type { GreenLot, Notes, ProductSeo, ShopSizeId, StockCoffee } from "@/lib/domain/types";
 import { parseReviews } from "@/lib/domain/coffee";
+import { htmlToText, prepareRichText } from "@/lib/rich-text";
 
 // ---------- legacy green_lot metaobject -> GreenLot (migration only) ----------
 
@@ -50,6 +51,7 @@ export const sizeFromOption = (v: string): ShopSizeId | null => {
 type MF = { value: string } | null;
 export type SfProduct = {
   id: string; handle: string; title: string; description: string;
+  descriptionHtml?: string; seo?: { title: string | null; description: string | null } | null;
   featuredImage: { url: string } | null;
   variants: { nodes: { id: string; availableForSale: boolean; price: { amount: string }; selectedOptions: { name: string; value: string }[] }[] };
   roast: MF; notes: MF; reviews: MF; wholesale: MF; subtitle: MF; lead: MF; availability: MF; badge: MF;
@@ -73,6 +75,25 @@ export function subParts(sub: string): { kind: "single" | "blend"; origin: strin
   return { kind: blend ? "blend" : "single", origin: (lead ? parts.slice(1) : parts).join(" · ") };
 }
 
+/** Shopify's search listing fields, trimmed; blank counts as not set. */
+export const cleanSeo = (s: { title: string | null; description: string | null } | null | undefined): ProductSeo => ({
+  title: s?.title?.trim() || null, description: s?.description?.trim() || null,
+});
+
+/**
+ * The first paragraph of a product description: the first non-empty <p> of the
+ * HTML when there is one (Shopify's plain `description` is a single line, so
+ * paragraph breaks only survive in the HTML), else the plain text up to the
+ * first blank line, the split merch uses.
+ */
+export function firstParagraph(description: string, html?: string): string {
+  for (const m of (html ?? "").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)) {
+    const t = htmlToText(m[1]);
+    if (t) return t;
+  }
+  return description.split(/\n\s*\n/)[0]?.trim() ?? "";
+}
+
 export function stockFromProduct(p: SfProduct): StockCoffee {
   const variants: StockCoffee["variants"] = {};
   for (const v of p.variants.nodes) {
@@ -91,7 +112,9 @@ export function stockFromProduct(p: SfProduct): StockCoffee {
     avail: p.availability?.value || "",
     tag: p.badge?.value || null,
     notes: json<Notes>(p.notes?.value, {}),
-    blurb: p.description,
+    blurb: firstParagraph(p.description, p.descriptionHtml),
+    descriptionHtml: prepareRichText(p.descriptionHtml ?? ""),
+    seo: cleanSeo(p.seo),
     image: p.featuredImage?.url ?? null,
     reviews: parseReviews(p.reviews?.value),
     kind: (txt(p.kind)?.toLowerCase().startsWith("blend") ? "blend" : txt(p.kind) ? "single" : undefined) ?? subParts(p.subtitle?.value || "").kind,

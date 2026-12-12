@@ -1,7 +1,9 @@
 import "server-only";
-import type { StockCoffee } from "@/lib/domain/types";
+import type { Metadata } from "next";
+import type { ProductSeo, StockCoffee } from "@/lib/domain/types";
 import { SHOP_SIZES, stockBagPrice, topNotes } from "@/lib/domain/coffee";
 import { env } from "@/lib/env";
+import { htmlToText } from "@/lib/rich-text";
 
 export const SITE_NAME = "One Two Coffee";
 /** The site share image (app/opengraph-image.tsx: Sanity's share image, or the drawn card), for pages
@@ -81,6 +83,45 @@ export function productJsonLd(c: StockCoffee) {
       .filter(([, v]) => v).map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
     offers,
     ...(c.reviews && c.reviews.count > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: c.reviews.avg, reviewCount: c.reviews.count } } : {}),
+  };
+}
+
+/**
+ * A product page's <title> and meta description: Shopify's search listing
+ * (Product → Search engine listing) when it's set, else our generated ones.
+ * Shopify's title is used as written, without the site's title ending, since
+ * it's the full title the merchant wants in search results.
+ */
+export function productSeo(seo: ProductSeo | undefined, fallback: { title: string; description: string }): { title: Metadata["title"]; description: string } {
+  return {
+    title: seo?.title ? { absolute: seo.title } : fallback.title,
+    description: seo?.description || fallback.description,
+  };
+}
+
+
+/**
+ * Questions and answers written in a description as bold-question paragraphs,
+ * <p><strong>Does it work for espresso?</strong> Yes, …</p> (or <b>), in order.
+ * A bold question with no answer after it in the same paragraph is skipped.
+ */
+export function faqFromHtml(html: string | undefined): { q: string; a: string }[] {
+  const out: { q: string; a: string }[] = [];
+  for (const m of (html ?? "").matchAll(/<p\b[^>]*>\s*<(strong|b)\b[^>]*>([\s\S]*?)<\/\1\s*>([\s\S]*?)<\/p\s*>/gi)) {
+    const q = htmlToText(m[2]), a = htmlToText(m[3]);
+    if (q.endsWith("?") && a) out.push({ q, a });
+  }
+  return out;
+}
+
+/** schema.org FAQPage from a description's bold-question paragraphs, or null when it has none. */
+export function faqJsonLd(html: string | undefined) {
+  const faq = faqFromHtml(html);
+  if (!faq.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
 }
 

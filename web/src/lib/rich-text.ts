@@ -30,3 +30,11 @@ export function prepareRichText(html: string): string {
     .replace(/<(iframe|video|object)\b([^>]*)>([\s\S]*?)(<\/\1\s*>)/gi, (_, tag: string, attrs: string, inner: string, close: string) => wrapEmbed(tag, attrs, inner, close))
     .replace(/<embed\b([^>]*?)\/?>/gi, (_, attrs: string) => wrapEmbed("embed", attrs, "", ""));
 }
+
+/** Plain text of an HTML fragment: tags dropped (<br> as a space), common entities decoded, whitespace collapsed. */
+export function htmlToText(html: string): string {
+  return html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ").trim();
+}

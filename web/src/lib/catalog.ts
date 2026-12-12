@@ -41,6 +41,8 @@ const STOCK = gql`
           handle
           title
           description
+          descriptionHtml
+          seo { title description }
           featuredImage { url(transform: { maxWidth: 800 }) }
           images(first: 6) { nodes { url(transform: { maxWidth: 1400 }) altText } }
           variants(first: 10) {
