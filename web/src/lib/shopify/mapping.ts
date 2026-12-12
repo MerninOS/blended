@@ -1,6 +1,6 @@
 import type { GreenLot, Notes, ProductSeo, ShopSizeId, StockCoffee } from "@/lib/domain/types";
 import { parseReviews } from "@/lib/domain/coffee";
-import { htmlToText, prepareRichText } from "@/lib/rich-text";
+import { firstHtmlParagraph, prepareRichText } from "@/lib/rich-text";
 
 // ---------- legacy green_lot metaobject -> GreenLot (migration only) ----------
 
@@ -84,13 +84,11 @@ export const cleanSeo = (s: { title: string | null; description: string | null }
  * The first paragraph of a product description: the first non-empty <p> of the
  * HTML when there is one (Shopify's plain `description` is a single line, so
  * paragraph breaks only survive in the HTML), else the plain text up to the
- * first blank line, the split merch uses.
+ * first blank line. Coffees and merch both build their blurb with this.
  */
 export function firstParagraph(description: string, html?: string): string {
-  for (const m of (html ?? "").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)) {
-    const t = htmlToText(m[1]);
-    if (t) return t;
-  }
+  const first = firstHtmlParagraph(html ?? "");
+  if (first) return first.text;
   return description.split(/\n\s*\n/)[0]?.trim() ?? "";
 }
 

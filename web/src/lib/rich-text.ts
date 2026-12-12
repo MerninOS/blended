@@ -38,3 +38,27 @@ export function htmlToText(html: string): string {
     .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&")
     .replace(/\s+/g, " ").trim();
 }
+
+const PARAGRAPH = /<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi;
+
+/** The first <p> in `html` that has any text: its plain text and where it sits. */
+export function firstHtmlParagraph(html: string): { text: string; start: number; end: number } | null {
+  for (const m of (html ?? "").matchAll(PARAGRAPH)) {
+    const text = htmlToText(m[1]);
+    if (text) return { text, start: m.index, end: m.index + m[0].length };
+  }
+  return null;
+}
+
+/**
+ * The description to show under "Details": `html` without the first paragraph,
+ * which is already shown as the blurb under the product name. Empty when
+ * nothing is left to show, or when what's left would only repeat the blurb.
+ */
+export function detailsHtml(html: string, blurb: string): string {
+  if (!html) return "";
+  const first = firstHtmlParagraph(html);
+  const rest = first ? html.slice(0, first.start) + html.slice(first.end) : html;
+  const text = htmlToText(rest);
+  return text && text !== blurb.trim() ? rest.trim() : "";
+}
