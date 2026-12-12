@@ -10,6 +10,18 @@ export const GATE_TTL_S = 60 * 60 * 24 * 30; // 30 days
 const sitePassword = () => process.env.SITE_PASSWORD?.trim() || "";
 const secret = () => process.env.SESSION_SECRET?.trim() || (process.env.NODE_ENV !== "production" ? "dev-only-insecure-session-secret-change-me" : "");
 
+/**
+ * QA bypass: a page URL carrying this query parameter (e.g. /shop?onetwoadmim)
+ * skips the coming soon page for that one request. Nothing is remembered, so
+ * every URL an agent visits must carry it. SITE_GATE_BYPASS_PARAM overrides the
+ * name; set it to "off" to turn the bypass off.
+ */
+export const GATE_BYPASS_PARAM = () => process.env.SITE_GATE_BYPASS_PARAM?.trim() || "onetwoadmim";
+export const hasBypass = (params: URLSearchParams) => {
+  const name = GATE_BYPASS_PARAM();
+  return name !== "off" && params.has(name);
+};
+
 /** The site is behind the coming soon page. */
 export const gateOn = () => !!sitePassword();
 

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verify } from "@/lib/crypto";
-import { GATE_COOKIE, gateExempt, gateOn, hasPass } from "@/lib/site-gate";
+import { GATE_COOKIE, gateExempt, gateOn, hasBypass, hasPass } from "@/lib/site-gate";
 
 const sessionSecret = () => process.env.SESSION_SECRET || (process.env.NODE_ENV !== "production" ? "dev-only-insecure-session-secret-change-me" : "");
 
@@ -28,6 +28,13 @@ export async function proxy(req: NextRequest) {
   // Coming soon gate: without the password cookie (or an admin session), every
   // page is answered with /coming-soon at its own URL.
   if (!gateOn() || gateExempt(pathname)) return NextResponse.next();
+  if (hasBypass(req.nextUrl.searchParams)) {
+    // QA bypass for this request only: no cookie, kept out of caches and search results.
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
   if ((await hasPass(req.cookies.get(GATE_COOKIE)?.value)) || (await isAdmin(req))) return NextResponse.next();
   const url = req.nextUrl.clone();
   url.pathname = "/coming-soon";
