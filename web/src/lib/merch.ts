@@ -10,6 +10,7 @@ import { DEMO_MERCH } from "@/lib/merch-fixtures";
 import { prepareRichText } from "@/lib/rich-text";
 import { isColorOption, type MerchCat, type MerchProduct } from "@/lib/merch-types";
 import { cleanSeo, firstParagraph } from "@/lib/shopify/mapping";
+import { namedColor } from "@/lib/swatch";
 
 export type { MerchCat, MerchProduct } from "@/lib/merch-types";
 
@@ -48,12 +49,6 @@ type Node = {
   details: { value: string } | null; care: { value: string } | null; badge: { value: string } | null;
 };
 
-/** Common colour names, for options that have no swatch set in Shopify. */
-const NAMED: Record<string, string> = {
-  black: "#1A1A18", ink: "#1A1A18", "matte black": "#1A1A18", white: "#F4F3EF", paper: "#EFEDE6", cream: "#EFE7D6", natural: "#E6DCC8",
-  silver: "#C9C7C2", grey: "#8E8C87", gray: "#8E8C87", brown: "#6B4A33", espresso: "#3A2118", red: "#D93D18", vermilion: "#D93D18",
-  orange: "#EE8A1E", amber: "#F5A623", yellow: "#F2C94C", green: "#5E7D4E", olive: "#6B6B3A", blue: "#2F5D8A", navy: "#1F2F4A", pink: "#E7A1B0",
-};
 const listOf = (v: string | undefined) => {
   if (!v) return [];
   try { const j = JSON.parse(v); if (Array.isArray(j)) return j.map(String); } catch { /* multi-line text */ }
@@ -68,7 +63,9 @@ function fromNode(n: Node, cat: MerchCat): MerchProduct {
   // Shopify gives single-variant products a "Title: Default Title" option; drop it.
   const options = n.options.filter((o) => !(o.optionValues.length === 1 && o.optionValues[0].name === "Default Title")).map((o) => ({
     name: o.name,
-    values: o.optionValues.map((v) => ({ name: v.name, swatch: isColorOption(o.name) ? v.swatch?.color ?? NAMED[v.name.toLowerCase()] ?? null : null })),
+    values: o.optionValues.map((v) => isColorOption(o.name)
+      ? { name: v.name, swatch: v.swatch?.color ?? namedColor(v.name), image: variants.find((x) => x.image && x.options[o.name] === v.name)?.image ?? null }
+      : { name: v.name, swatch: null }),
   }));
   return {
     gid: n.id, handle: n.handle, name: n.title, cat, type: n.productType || (cat === "gear" ? "Brew gear" : "Merch"),

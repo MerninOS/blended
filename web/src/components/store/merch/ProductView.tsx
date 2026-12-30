@@ -11,6 +11,7 @@ import { CartDrawer } from "@/components/store/CartDrawer";
 import { useCart } from "@/components/store/cart-store";
 import { BackInStock } from "@/components/store/BackInStock";
 import { detailsHtml } from "@/lib/rich-text";
+import { swatchBackground } from "@/lib/swatch";
 import { trackProductView } from "@/components/tracking/analytics";
 import { MerchCard, MerchImage, addMerch } from "./MerchCard";
 
@@ -108,7 +109,7 @@ export function ProductView({ p, related }: { p: MerchProduct; related: MerchPro
                           const out = !inStock(o.name, v.name), on = sel[o.name] === v.name;
                           return color
                             ? <button key={v.name} type="button" className="sh-sw" role="radio" aria-checked={on} aria-label={out ? `${v.name}, sold out` : v.name} title={v.name}
-                                disabled={out} style={{ background: v.swatch ?? "var(--surface-sunken)" }} onClick={() => setSel((s) => ({ ...s, [o.name]: v.name }))} />
+                                disabled={out} style={{ background: swatchBackground(v) }} onClick={() => setSel((s) => ({ ...s, [o.name]: v.name }))} />
                             : <button key={v.name} type="button" className="sh-chip" role="radio" aria-checked={on} aria-label={out ? `${v.name}, sold out` : undefined}
                                 disabled={out} onClick={() => setSel((s) => ({ ...s, [o.name]: v.name }))}>{v.name}</button>;
                         })}

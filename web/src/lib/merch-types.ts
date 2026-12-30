@@ -3,7 +3,8 @@
 import type { ProductSeo } from "@/lib/domain/types";
 
 export type MerchCat = "merch" | "gear";
-export interface MerchOption { name: string; values: { name: string; swatch: string | null }[] }
+/** `image` is the photo a colour falls back to when it has no swatch. */
+export interface MerchOption { name: string; values: { name: string; swatch: string | null; image?: string | null }[] }
 export interface MerchVariant { id: string; price: number; available: boolean; options: Record<string, string>; image: string | null }
 export interface MerchProduct {
   gid: string | null; handle: string; name: string; cat: MerchCat; type: string; blurb: string; descriptionHtml: string;

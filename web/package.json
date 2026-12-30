@@ -17,7 +17,8 @@
     "check:agents-mcp": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-agents-mcp.mts",
     "check:shopify-throttle": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-shopify-throttle.mts",
     "check:shopify-admin-token": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-shopify-admin-token.mts",
-    "check": "npm run typecheck && npm run lint && npm run validate:graphql && npm run check:agents-mcp && npm run check:shopify-throttle && npm run check:shopify-admin-token"
+    "check:swatch": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-swatch.mts",
+    "check": "npm run typecheck && npm run lint && npm run validate:graphql && npm run check:agents-mcp && npm run check:shopify-throttle && npm run check:shopify-admin-token && npm run check:swatch"
   },
   "dependencies": {
     "@sanity/client": "^8.9.0",
