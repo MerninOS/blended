@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { catLabel, needsChoice, priceLabel, soldOut, isColorOption, type MerchProduct, type MerchVariant } from "@/lib/merch-types";
 import { cartStore } from "@/components/store/cart-store";
+import { swatchBackground } from "@/lib/swatch";
 import { trackAddToCart } from "@/components/tracking/analytics";
 
 /** "Ink · M", or the product type when there's nothing to choose. */
@@ -72,7 +73,7 @@ export function MerchCard({ p, hot, onAdded }: { p: MerchProduct; hot?: boolean;
         <div className="sh-card-row sh-card-head"><h3 title={p.name}>{p.name}</h3><span className="sh-price">{priceLabel(p.price)}</span></div>
         <div className="sh-card-row">
           <p className="sh-sub">{p.type}{sizes ? ` · ${sizes.values.length} ${sizes.name.toLowerCase()}s` : ""}</p>
-          {colors && <span className="sh-dots" aria-label={`${colors.values.length} colors`}>{colors.values.map((c) => <i key={c.name} style={{ background: c.swatch ?? "var(--surface-sunken)" }} />)}</span>}
+          {colors && <span className="sh-dots" aria-label={`${colors.values.length} colors`}>{colors.values.map((c) => <i key={c.name} style={{ background: swatchBackground(c) }} />)}</span>}
         </div>
       </Link>
     </li>
