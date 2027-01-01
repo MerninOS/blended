@@ -1,11 +1,12 @@
 "use client";
 // Mounted once in the storefront layout: consent banner, Shopify analytics
 // cookies + page views, the Shopify Customer Privacy API (so checkout honours
-// the same choice), and Klaviyo's onsite script.
+// the same choice), Google Analytics (only after analytics consent) and
+// Klaviyo's onsite script.
 import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useShopifyCookies } from "@shopify/hydrogen-react";
 import type { TrackingConfig } from "@/lib/shop";
 import { Btn } from "@/components/ui/primitives";
@@ -15,7 +16,13 @@ import { consentStore, useConsent, usePrefsOpen, type Consent } from "./consent"
 const PRIVACY_API = "https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js";
 
 type PrivacyApi = { setTrackingConsent: (c: Record<string, unknown>, cb: (r?: { error?: string }) => void) => void };
-declare global { interface Window { Shopify?: { customerPrivacy?: PrivacyApi } } }
+declare global { interface Window { Shopify?: { customerPrivacy?: PrivacyApi }; gtag?: (...args: unknown[]) => void } }
+
+// Google consent mode: ads storage follows marketing, analytics follows analytics.
+const googleConsent = (c: Consent) => {
+  const ads = c.marketing ? "granted" : "denied";
+  return { analytics_storage: c.analytics ? "granted" : "denied", ad_storage: ads, ad_user_data: ads, ad_personalization: ads };
+};
 
 const pageTypeOf = (path: string): PageType =>
   path === "/" ? "index" : path === "/lab" || path === "/coffees" || path.startsWith("/collections/") ? "collection" : path.startsWith("/coffees/") || path.startsWith("/products/") ? "product" : path.startsWith("/policies/") ? "policy" : "page";
@@ -61,10 +68,28 @@ export function Tracking({ config, privacyHref }: { config: TrackingConfig; priv
     return () => clearInterval(t);
   }, [consent, config.storefrontToken, config.checkoutDomain]);
 
+  // Google Analytics loads only once analytics is allowed; a later change of
+  // mind is passed on through consent mode. Page views after the first come
+  // from the stream's enhanced measurement (browser history changes).
+  const [gaOn, setGaOn] = useState(false);
+  if (analytics && config.gaId && !gaOn) setGaOn(true);
+  useEffect(() => {
+    if (consent && gaOn) window.gtag?.("consent", "update", googleConsent(consent));
+  }, [consent, gaOn]);
+
   const showBanner = consent === null || prefsOpen;
   return (
     <>
       {config.storefrontToken && consent && <Script src={PRIVACY_API} strategy="afterInteractive" />}
+      {config.gaId && consent && gaOn && (
+        <>
+          <Script id="ga-init" strategy="afterInteractive">{
+            `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;` +
+            `gtag('consent','default',${JSON.stringify(googleConsent(consent))});gtag('js',new Date());gtag('config',${JSON.stringify(config.gaId)});`
+          }</Script>
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(config.gaId)}`} strategy="afterInteractive" />
+        </>
+      )}
       {config.klaviyoKey && consent?.marketing && (
         <Script src={`https://static.klaviyo.com/onsite/js/${encodeURIComponent(config.klaviyoKey)}/klaviyo.js?company_id=${encodeURIComponent(config.klaviyoKey)}`} strategy="afterInteractive" />
       )}

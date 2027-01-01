@@ -32,6 +32,7 @@ export const env = {
   storefrontPublicToken: v("SHOPIFY_STOREFRONT_PUBLIC_TOKEN"), // Headless channel public token (Customer Privacy API)
   // Both are public IDs, so they default to the live account; env vars override.
   klaviyoPublicKey: v("KLAVIYO_PUBLIC_KEY") || "RmWvvJ",   // 6-character site ID
+  gaMeasurementId: v("GA_MEASUREMENT_ID") || "G-82ZDT7BC1B", // Google Analytics 4 "One Two Coffee Lab" web stream
   klaviyoListId: v("KLAVIYO_LIST_ID") || "XZRviM",         // newsletter signups ("Email List")
   klaviyoSmsListId: v("KLAVIYO_SMS_LIST_ID") || "V8E3fQ",  // Coffee Lab exclusives signups ("SMS List")
   // Private key (Events: write, Profiles: write) — the SMS unlock code goes out as an event a Klaviyo flow texts
