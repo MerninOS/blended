@@ -50,6 +50,7 @@ export interface TrackingConfig {
   storeDomain: string | null;
   checkoutDomain: string | null;
   klaviyoKey: string | null;
+  gaId: string | null;
 }
 
 export async function getTrackingConfig(): Promise<TrackingConfig> {
@@ -62,5 +63,6 @@ export async function getTrackingConfig(): Promise<TrackingConfig> {
     storeDomain: env.storeDomain ?? null,
     checkoutDomain: shop.checkoutDomain,
     klaviyoKey: env.klaviyoPublicKey ?? null,
+    gaId: env.gaMeasurementId ?? null,
   };
 }
